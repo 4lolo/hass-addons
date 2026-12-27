@@ -1,0 +1,43 @@
+ARG BUILD_FROM=debian:bookworm-slim
+FROM ${BUILD_FROM}
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash \
+        ca-certificates \
+        curl \
+        git \
+        jq \
+        libgcc-s1 \
+        libstdc++6 \
+        openssh-client \
+        procps \
+        python3 \
+        tini \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Antigravity CLI (`agy`) into a fixed location so HOME=/data at runtime
+# keeps auth, settings, caches, and workspaces persistent without hiding the binary.
+RUN HOME=/opt/agy-install bash -c 'curl -fsSL https://antigravity.google/cli/install.sh | bash' \
+    && if [ -x /opt/agy-install/.local/bin/agy ]; then \
+         ln -sf /opt/agy-install/.local/bin/agy /usr/local/bin/agy; \
+       else \
+         AGY_BIN="$(find /opt/agy-install -maxdepth 5 -type f -name agy -perm -111 | head -n 1)"; \
+         test -n "$AGY_BIN" && ln -sf "$AGY_BIN" /usr/local/bin/agy; \
+       fi \
+    && agy --version
+
+ENV HOME=/data \
+    XDG_CONFIG_HOME=/data/.config \
+    XDG_CACHE_HOME=/data/.cache \
+    PATH="/data/.local/bin:/usr/local/bin:${PATH}"
+
+COPY run.sh /run.sh
+RUN chmod +x /run.sh
+
+WORKDIR /data
+
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["/run.sh"]

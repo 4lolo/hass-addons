@@ -1,0 +1,59 @@
+name: Immich Pet Tagger
+description: Automatically detect and tag pets as people in Immich using YOLO and CLIP
+version: "1.11.0"
+slug: immich_pet_tagger
+url: https://github.com/tedornitier/immich-pet-tagger
+init: false
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8000
+panel_icon: mdi:paw
+panel_title: Pet Tagger
+ports:
+  "8000/tcp": null
+ports_description:
+  "8000/tcp": Web UI (optional; Ingress is enabled by default and recommended since the UI has no authentication)
+options:
+  immich_url: "http://192.168.1.100:2283"
+  immich_api_key: ""
+  immich_external_url: ""
+  tag_name: "immich-pet-tagger"
+  poll_interval: 3600
+  threshold: 0.8
+  threshold_fallback: 0.85
+  yolo_conf: 0.2
+  iou_threshold: 0.7
+  yolo_input_size: 640
+  yolo_model_name: "yolov8n.pt"
+  clip_model_name: "ViT-B-16"
+  clip_pretrained: "openai"
+  model_workers: 1
+  scan_workers: 8
+  yolo_batch_size: 32
+  clip_batch_size: 32
+  embed_cache_size: 5000
+  long_request_timeout: 120
+schema:
+  immich_url: url
+  immich_api_key: password
+  immich_external_url: url?
+  tag_name: str?
+  poll_interval: int(60,)
+  threshold: float(0,1)
+  threshold_fallback: float(0,1)
+  yolo_conf: float(0,1)
+  iou_threshold: float(0,1)
+  yolo_input_size: int(32,)
+  yolo_model_name: str
+  clip_model_name: str
+  clip_pretrained: str
+  model_workers: int(1,)
+  scan_workers: int(1,)
+  yolo_batch_size: int(1,)
+  clip_batch_size: int(1,)
+  embed_cache_size: int(100,)
+  long_request_timeout: int(10,)
