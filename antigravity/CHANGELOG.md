@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Fix Docker build failure on Home Assistant Supervisor by pinning `FROM debian:bookworm-slim` directly instead of `ARG BUILD_FROM` (which Supervisor overrode with Alpine-based `ghcr.io/home-assistant/base:latest`).
+
 ## 0.1.0
 
 - Initial Home Assistant add-on release for Google Antigravity CLI (`agy`) with Remote Control.

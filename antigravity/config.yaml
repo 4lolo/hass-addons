@@ -1,6 +1,6 @@
 name: Antigravity
 description: Run Google Antigravity CLI (agy) with Remote Control in a lightweight container (no sbx microVM)
-version: "0.1.0"
+version: "0.1.1"
 slug: antigravity
 url: https://github.com/4lolo/hass-addons
 init: false
