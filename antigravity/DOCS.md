@@ -17,6 +17,13 @@ Runs the Google Antigravity CLI (`agy`) with **Remote Control** in a standard li
 | `google_application_credentials` | *(empty)* | Optional path to a service account / ADC JSON file (e.g. `/data/adc.json`). |
 | `auto_update` | `false` | Re-run the official `agy` installer script on every add-on start. |
 
+## Included Runtimes
+
+The container comes preinstalled with:
+
+- **Node.js 26** (`node`, `npm`, `npx`) — ready for `npx`-based MCP servers and JS/TS tooling
+- **Python 3** (`python3`, `python`, `pip3`, `venv`) — create virtual environments via `python3 -m venv` (Debian Bookworm enforces PEP 668 for global `pip` installs)
+
 ## Mapped Folders
 
 - `/config` (`read_only: false`) — Home Assistant configuration directory; Antigravity links `~/.gemini/config` to `/config/antigravity` (or your custom `config_dir`) so `mcp_config.json` and global customizations can be edited directly in Studio Code Server (VSCode)

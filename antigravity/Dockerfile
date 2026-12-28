@@ -13,9 +13,22 @@ RUN apt-get update \
         libstdc++6 \
         openssh-client \
         procps \
+        python-is-python3 \
         python3 \
+        python3-pip \
+        python3-venv \
         tini \
     && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js 26 (includes npm and npx) for Node-based tools and MCP servers.
+RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/* \
+    && node --version \
+    && npm --version \
+    && npx --version \
+    && python3 --version \
+    && pip3 --version
 
 # Install Antigravity CLI (`agy`) into a fixed location so HOME=/data at runtime
 # keeps auth, settings, caches, and workspaces persistent without hiding the binary.

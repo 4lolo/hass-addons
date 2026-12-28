@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Install Node.js 26 (`node`, `npm`, `npx`) via NodeSource for Node-based tools and MCP servers.
+- Add `python-is-python3`, `python3-pip`, and `python3-venv` alongside `python3`.
+
 ## 0.2.0
 
 - Map Home Assistant's `/config` directory (`homeassistant_config`, read-write) into the add-on container.
