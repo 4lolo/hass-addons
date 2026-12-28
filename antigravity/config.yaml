@@ -1,6 +1,6 @@
 name: Antigravity
 description: Run Google Antigravity CLI (agy) with Remote Control in a lightweight container (no sbx microVM)
-version: "0.1.1"
+version: "0.2.0"
 slug: antigravity
 url: https://github.com/4lolo/hass-addons
 init: false
@@ -10,11 +10,15 @@ arch:
 startup: application
 boot: auto
 map:
+  - type: homeassistant_config
+    read_only: false
+    path: /config
   - type: share
     read_only: false
 options:
   device_name: "home-assistant"
   workspace: "/share/antigravity"
+  config_dir: "/config/antigravity"
   gemini_api_key: ""
   adc_auth: false
   google_cloud_location: ""
@@ -23,6 +27,7 @@ options:
 schema:
   device_name: str
   workspace: str
+  config_dir: str
   gemini_api_key: password?
   adc_auth: bool
   google_cloud_location: str?

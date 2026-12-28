@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Map Home Assistant's `/config` directory (`homeassistant_config`, read-write) into the add-on container.
+- Add `config_dir` option (default `/config/antigravity`) linked to `~/.gemini/config` and initialize a starter `/config/antigravity/mcp_config.json` so MCP servers can be configured directly via Studio Code Server (VSCode).
+- Automatically migrate existing files from `/data/.gemini/config` on upgrade without overwriting user-edited files, and warn on startup if `mcp_config.json` contains invalid JSON.
+
 ## 0.1.1
 
 - Fix Docker build failure on Home Assistant Supervisor by pinning `FROM debian:bookworm-slim` directly instead of `ARG BUILD_FROM` (which Supervisor overrode with Alpine-based `ghcr.io/home-assistant/base:latest`).

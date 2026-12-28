@@ -14,6 +14,7 @@ fi
 
 DEVICE_NAME="$(jq -r '.device_name // "home-assistant"' "$OPTIONS_FILE")"
 WORKSPACE="$(jq -r '.workspace // "/share/antigravity"' "$OPTIONS_FILE")"
+CONFIG_DIR="$(jq -r '(.config_dir // "") | if length > 0 then . else "/config/antigravity" end' "$OPTIONS_FILE")"
 GEMINI_API_KEY="$(jq -r '.gemini_api_key // ""' "$OPTIONS_FILE")"
 ADC_AUTH="$(jq -r '.adc_auth // false' "$OPTIONS_FILE")"
 GOOGLE_CLOUD_LOCATION="$(jq -r '.google_cloud_location // ""' "$OPTIONS_FILE")"
@@ -30,7 +31,48 @@ mkdir -p \
     "$HOME/.config" \
     "$HOME/.cache" \
     "$HOME/.local/bin" \
-    "$WORKSPACE"
+    "$WORKSPACE" \
+    "$CONFIG_DIR"
+
+# Expose Antigravity's global config directory (~/.gemini/config, including
+# mcp_config.json) in Home Assistant's /config directory so it can be edited
+# directly from Studio Code Server (VSCode) while keeping auth tokens and
+# conversation state private in /data/.gemini/antigravity-cli.
+GEMINI_CONFIG_LINK="$HOME/.gemini/config"
+TARGET_CANON="$(realpath -m "$CONFIG_DIR")"
+LINK_CANON="$(realpath -m "$GEMINI_CONFIG_LINK")"
+
+case "$TARGET_CANON" in
+    "$LINK_CANON"/*)
+        log "ERROR: config_dir ($CONFIG_DIR) cannot be inside $GEMINI_CONFIG_LINK."
+        exit 1
+        ;;
+esac
+
+if [ "$TARGET_CANON" != "$LINK_CANON" ]; then
+    if [ -L "$GEMINI_CONFIG_LINK" ]; then
+        ln -sfn "$CONFIG_DIR" "$GEMINI_CONFIG_LINK"
+        log "Updated Antigravity config symlink: $GEMINI_CONFIG_LINK -> $CONFIG_DIR"
+    elif [ -d "$GEMINI_CONFIG_LINK" ]; then
+        log "Migrating existing Antigravity config from $GEMINI_CONFIG_LINK to $CONFIG_DIR..."
+        cp -an "$GEMINI_CONFIG_LINK/." "$CONFIG_DIR/"
+        rm -rf "$GEMINI_CONFIG_LINK"
+        ln -s "$CONFIG_DIR" "$GEMINI_CONFIG_LINK"
+        log "Linked Antigravity config: $GEMINI_CONFIG_LINK -> $CONFIG_DIR"
+    else
+        rm -f "$GEMINI_CONFIG_LINK"
+        ln -s "$CONFIG_DIR" "$GEMINI_CONFIG_LINK"
+        log "Linked Antigravity config: $GEMINI_CONFIG_LINK -> $CONFIG_DIR"
+    fi
+fi
+
+MCP_CONFIG_FILE="$CONFIG_DIR/mcp_config.json"
+if [ ! -e "$MCP_CONFIG_FILE" ] || [ ! -s "$MCP_CONFIG_FILE" ]; then
+    printf '{\n  "mcpServers": {}\n}\n' > "$MCP_CONFIG_FILE"
+    log "Initialized starter MCP config at $MCP_CONFIG_FILE"
+elif ! jq empty "$MCP_CONFIG_FILE" >/dev/null 2>&1; then
+    log "WARNING: $MCP_CONFIG_FILE is not valid JSON. Fix syntax errors and restart the add-on."
+fi
 
 if [ "$AUTO_UPDATE" = "true" ]; then
     log "Updating Antigravity CLI..."

@@ -2,7 +2,7 @@
 
 Runs the Google Antigravity CLI (`agy`) with **Remote Control** in a standard lightweight container (no `sbx` microVM sandboxing), so you can connect to it from your browser or mobile device via Antigravity Remote Control.
 
-> **Security note:** This add-on runs without microVM sandboxing (`sbx`) and has read-write access to `/share` (with its default workspace at `/share/antigravity`). Only install it on a Home Assistant host you trust.
+> **Security note:** This add-on runs without microVM sandboxing (`sbx`) and has read-write access to `/config` and `/share` (with its default workspace at `/share/antigravity` and config directory at `/config/antigravity`). Only install it on a Home Assistant host you trust.
 
 ## Configuration
 
@@ -10,6 +10,7 @@ Runs the Google Antigravity CLI (`agy`) with **Remote Control** in a standard li
 | --- | --- | --- |
 | `device_name` | `home-assistant` | Friendly name shown in Antigravity Remote Control (`agy remote-control start --name`). |
 | `workspace` | `/share/antigravity` | Default working directory inside the container (created automatically on start). |
+| `config_dir` | `/config/antigravity` | Directory exposed for Antigravity global configuration (`~/.gemini/config`), including `mcp_config.json`. |
 | `gemini_api_key` | *(empty)* | Optional Gemini API key for headless auth. When set, initializes `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json` if the file does not exist yet. |
 | `adc_auth` | `false` | Enables Google Cloud Application Default Credentials (`AGY_ADC_AUTH=true`). |
 | `google_cloud_location` | *(empty)* | Optional `GOOGLE_CLOUD_LOCATION` (e.g. `global`, `us`, `eu`) when using ADC. |
@@ -18,8 +19,39 @@ Runs the Google Antigravity CLI (`agy`) with **Remote Control** in a standard li
 
 ## Mapped Folders
 
+- `/config` (`read_only: false`) — Home Assistant configuration directory; Antigravity links `~/.gemini/config` to `/config/antigravity` (or your custom `config_dir`) so `mcp_config.json` and global customizations can be edited directly in Studio Code Server (VSCode)
 - `/share` (`read_only: false`) — Shared add-on folder; Antigravity uses `/share/antigravity` as its default data/workspace directory
-- `/data` — Persistent add-on storage (`HOME=/data`, auth credentials, settings, and caches)
+- `/data` — Persistent private add-on storage (`HOME=/data`, auth credentials, conversation history, and caches)
+
+## Configuring MCP Servers
+
+On startup, the add-on creates `/config/antigravity/mcp_config.json` (if missing or empty) and symlinks `~/.gemini/config` to `/config/antigravity` (configurable via `config_dir`).
+
+You can edit `/config/antigravity/mcp_config.json` directly in Home Assistant's **Studio Code Server (VSCode)** add-on or any file editor. Both **Streamable HTTP** (remote) and **Stdio** (local command) MCP servers are supported:
+
+```json
+{
+  "mcpServers": {
+    "home-assistant": {
+      "url": "http://homeassistant.local:8123/api/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_LONG_LIVED_ACCESS_TOKEN"
+      }
+    },
+    "local-python-tool": {
+      "command": "python3",
+      "args": ["/share/antigravity/my_mcp_server.py"],
+      "env": {
+        "EXAMPLE_ENV": "value"
+      }
+    }
+  }
+}
+```
+
+> **Note:** Changes saved via `agy mcp add` / `remove` / `enable` / `disable` or the Antigravity UI are written directly to the same `/config/antigravity/mcp_config.json` file. After editing the file in VSCode, restart the add-on (or use `/mcp` in Antigravity) to reload server connections if needed.
+
+Because the entire `~/.gemini/config` directory is linked to `config_dir`, you can also place global Antigravity customizations (`GEMINI.md`, `skills/`, `hooks.json`, `plugins/`) in `/config/antigravity/` while OAuth tokens and conversation history remain private in `/data/.gemini/antigravity-cli/`.
 
 ## First-Time Setup & Authentication
 
@@ -52,4 +84,5 @@ Inside the container:
 agy remote-control status
 agy remote-control start --name "home-assistant"
 agy remote-control stop
+agy mcp list
 ```
