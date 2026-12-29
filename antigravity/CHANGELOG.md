@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Install Gortex CLI (`gortex`) into `/usr/local/bin` during the Docker build so it survives add-on updates without shadowing `/data/.local/bin`.
+- Verify `gortex version` during Docker build and document one-time setup in `DOCS.md`.
+
 ## 0.3.0
 
 - Install Node.js 26 (`node`, `npm`, `npx`) via NodeSource for Node-based tools and MCP servers.

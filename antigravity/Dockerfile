@@ -41,6 +41,11 @@ RUN HOME=/opt/agy-install bash -c 'curl -fsSL https://antigravity.google/cli/ins
        fi \
     && agy --version
 
+# Install Gortex CLI into /usr/local/bin so HOME=/data stays purely for state/config.
+RUN GORTEX_INSTALL_DIR=/usr/local/bin GORTEX_NO_PATH=1 \
+    bash -eo pipefail -c 'curl -fsSL https://get.gortex.dev | sh' \
+    && gortex version
+
 ENV HOME=/data \
     XDG_CONFIG_HOME=/data/.config \
     XDG_CACHE_HOME=/data/.cache \

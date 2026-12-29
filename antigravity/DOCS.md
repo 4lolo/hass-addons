@@ -23,6 +23,7 @@ The container comes preinstalled with:
 
 - **Node.js 26** (`node`, `npm`, `npx`) — ready for `npx`-based MCP servers and JS/TS tooling
 - **Python 3** (`python3`, `python`, `pip3`, `venv`) — create virtual environments via `python3 -m venv` (Debian Bookworm enforces PEP 668 for global `pip` installs)
+- **Gortex** (`gortex`) — local code-graph engine installed at `/usr/local/bin/gortex`; run `gortex install --start` once inside the container to wire up MCP, hooks, and skills (persisted under `/config/antigravity` via `~/.gemini/config`) and `gortex init --analyze` per repository. Avoid running the bare installer script inside the container, as it writes to `/data/.local/bin` and would shadow `/usr/local/bin/gortex` on future add-on updates.
 
 ## Mapped Folders
 
