@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Install GitHub CLI (`gh`) from the official GitHub CLI apt repository during the Docker build.
+- Verify `gh --version` during Docker build and document it in `DOCS.md`.
+
 ## 0.4.0
 
 - Install Gortex CLI (`gortex`) into `/usr/local/bin` during the Docker build so it survives add-on updates without shadowing `/data/.local/bin`.

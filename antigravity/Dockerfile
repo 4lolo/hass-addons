@@ -30,6 +30,16 @@ RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && python3 --version \
     && pip3 --version
 
+# Install GitHub CLI (`gh`) from the official apt repository so it stays current.
+RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /usr/share/keyrings/githubcli-archive-keyring.gpg \
+    && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+        > /etc/apt/sources.list.d/github-cli.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends gh \
+    && rm -rf /var/lib/apt/lists/* \
+    && gh --version
+
 # Install Antigravity CLI (`agy`) into a fixed location so HOME=/data at runtime
 # keeps auth, settings, caches, and workspaces persistent without hiding the binary.
 RUN HOME=/opt/agy-install bash -c 'curl -fsSL https://antigravity.google/cli/install.sh | bash' \
