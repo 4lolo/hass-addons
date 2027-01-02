@@ -60,7 +60,7 @@ You can edit `/config/antigravity/mcp_config.json` directly in Home Assistant's 
 
 > **Note:** Changes saved via `agy mcp add` / `remove` / `enable` / `disable` or the Antigravity UI are written directly to the same `/config/antigravity/mcp_config.json` file. After editing the file in VSCode, restart the add-on (or use `/mcp` in Antigravity) to reload server connections if needed.
 
-Because the entire `~/.gemini/config` directory is linked to `config_dir`, you can also place global Antigravity customizations (`GEMINI.md`, `skills/`, `hooks.json`, `plugins/`) in `/config/antigravity/` while OAuth tokens and conversation history remain private in `/data/.gemini/antigravity-cli/`.
+Because the entire `~/.gemini/config` directory is linked to `config_dir`, you can also place global Antigravity customizations (`GEMINI.md`, `skills/`, `hooks.json`) in `/config/antigravity/` while OAuth tokens and conversation history remain private in `/data/.gemini/antigravity-cli/`. When `config_dir` is on a different mount from `/data`, `config_dir/plugins` is automatically linked back to `/data/.gemini/plugins` so marketplace plugin installs and updates avoid cross-device rename (`EXDEV`) errors.
 
 ## First-Time Setup & Authentication
 

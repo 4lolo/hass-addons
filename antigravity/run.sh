@@ -66,6 +66,37 @@ if [ "$TARGET_CANON" != "$LINK_CANON" ]; then
     fi
 fi
 
+# Keep ~/.gemini/config/plugins on the same mount as ~/.gemini/antigravity-cli
+# (where marketplace plugins are staged/cached). Separate bind mounts like
+# /config and /data trigger EXDEV ("invalid cross-device link") when agy moves
+# existing plugin directories aside with rename(2).
+CLI_MOUNT="$(findmnt -n -o TARGET --target "$HOME/.gemini/antigravity-cli" 2>/dev/null || true)"
+CONFIG_MOUNT="$(findmnt -n -o TARGET --target "$CONFIG_DIR" 2>/dev/null || true)"
+if [ -n "$CLI_MOUNT" ] && [ -n "$CONFIG_MOUNT" ] && [ "$CLI_MOUNT" != "$CONFIG_MOUNT" ]; then
+    PLUGINS_STORE="$HOME/.gemini/plugins"
+    PLUGINS_LINK="$CONFIG_DIR/plugins"
+    mkdir -p "$PLUGINS_STORE"
+    PLUGINS_STORE_CANON="$(realpath -m "$PLUGINS_STORE")"
+    PLUGINS_LINK_CANON="$(realpath -m "$PLUGINS_LINK")"
+    if [ "$PLUGINS_STORE_CANON" != "$PLUGINS_LINK_CANON" ]; then
+        if [ -L "$PLUGINS_LINK" ]; then
+            ln -sfn "$PLUGINS_STORE" "$PLUGINS_LINK"
+            log "Updated Antigravity plugins symlink: $PLUGINS_LINK -> $PLUGINS_STORE"
+        elif [ -d "$PLUGINS_LINK" ]; then
+            log "Migrating existing Antigravity plugins from $PLUGINS_LINK to $PLUGINS_STORE..."
+            cp -an "$PLUGINS_LINK/." "$PLUGINS_STORE/"
+            rm -rf "$PLUGINS_LINK"
+            ln -s "$PLUGINS_STORE" "$PLUGINS_LINK"
+            log "Linked Antigravity plugins: $PLUGINS_LINK -> $PLUGINS_STORE"
+        elif [ -e "$PLUGINS_LINK" ]; then
+            log "WARNING: $PLUGINS_LINK exists and is not a directory or symlink; skipping plugins migration."
+        else
+            ln -s "$PLUGINS_STORE" "$PLUGINS_LINK"
+            log "Linked Antigravity plugins: $PLUGINS_LINK -> $PLUGINS_STORE"
+        fi
+    fi
+fi
+
 MCP_CONFIG_FILE="$CONFIG_DIR/mcp_config.json"
 if [ ! -e "$MCP_CONFIG_FILE" ] || [ ! -s "$MCP_CONFIG_FILE" ]; then
     printf '{\n  "mcpServers": {}\n}\n' > "$MCP_CONFIG_FILE"
