@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Pin the `debian:bookworm-slim` base image and `ghcr.io/astral-sh/uv:0.14.0` by SHA256 OCI index digest instead of floating/latest tags.
+- Replace unpinned remote installer scripts and apt installs in `Dockerfile` with pinned, checksum-verified releases for Node.js (`26.15.1`, SHA256), GitHub CLI (`2.108.0`, SHA256), Antigravity CLI (`1.6.7-6098544143237120`, SHA512), and Gortex (`v0.64.16`, SHA256).
+
 ## 0.6.0
 
 - Install `uv` and `uvx` into `/usr/local/bin` from the official `ghcr.io/astral-sh/uv:latest` multi-arch image during the Docker build.

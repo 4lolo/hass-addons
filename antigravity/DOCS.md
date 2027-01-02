@@ -21,11 +21,11 @@ Runs the Google Antigravity CLI (`agy`) with **Remote Control** in a standard li
 
 The container comes preinstalled with:
 
-- **Node.js 26** (`node`, `npm`, `npx`) — ready for `npx`-based MCP servers and JS/TS tooling
+- **Node.js 26** (`node`, `npm`, `npx`) — pinned official release (`26.15.1`, SHA256-verified) for `npx`-based MCP servers and JS/TS tooling
 - **Python 3** (`python3`, `python`, `pip3`, `venv`) — create virtual environments via `python3 -m venv` (Debian Bookworm enforces PEP 668 for global `pip` installs)
-- **uv** (`uv`, `uvx`) — fast Python package and tool runner installed at `/usr/local/bin` from `ghcr.io/astral-sh/uv:latest` (ready for `uvx`-based MCP servers; caches persist under `/data/.cache/uv` and installed tool binaries under `/data/.local/bin`)
-- **Gortex** (`gortex`) — local code-graph engine installed at `/usr/local/bin/gortex`; run `gortex install --start` once inside the container to wire up MCP, hooks, and skills (persisted under `/config/antigravity` via `~/.gemini/config`) and `gortex init --analyze` per repository. Avoid running the bare installer script inside the container, as it writes to `/data/.local/bin` and would shadow `/usr/local/bin/gortex` on future add-on updates.
-- **GitHub CLI** (`gh`) — installed from the official GitHub CLI apt repository; run `gh auth login` once inside the container (credentials persist under `/data/.config/gh`).
+- **uv** (`uv`, `uvx`) — fast Python package and tool runner installed at `/usr/local/bin` from the pinned `ghcr.io/astral-sh/uv:0.14.0` image digest (ready for `uvx`-based MCP servers; caches persist under `/data/.cache/uv` and installed tool binaries under `/data/.local/bin`)
+- **Gortex** (`gortex`) — local code-graph engine installed at `/usr/local/bin/gortex` (pinned `v0.64.16`, SHA256-verified); run `gortex install --start` once inside the container to wire up MCP, hooks, and skills (persisted under `/config/antigravity` via `~/.gemini/config`) and `gortex init --analyze` per repository. Avoid running the bare installer script inside the container, as it writes to `/data/.local/bin` and would shadow `/usr/local/bin/gortex` on future add-on updates.
+- **GitHub CLI** (`gh`) — pinned official release (`2.108.0`, SHA256-verified `.deb`); run `gh auth login` once inside the container (credentials persist under `/data/.config/gh`).
 
 ## Mapped Folders
 
