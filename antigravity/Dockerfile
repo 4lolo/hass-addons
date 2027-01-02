@@ -9,6 +9,7 @@ RUN apt-get update \
         curl \
         git \
         jq \
+        libatomic1 \
         libgcc-s1 \
         libstdc++6 \
         openssh-client \

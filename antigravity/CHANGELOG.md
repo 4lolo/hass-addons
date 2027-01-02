@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- Add `libatomic1` to `apt-get install` so the pinned Node.js 26 tarball runs cleanly on Debian Bookworm (`libatomic.so.1` was previously pulled in transitively by the NodeSource `.deb`).
+
 ## 0.6.1
 
 - Pin the `debian:bookworm-slim` base image and `ghcr.io/astral-sh/uv:0.14.0` by SHA256 OCI index digest instead of floating/latest tags.
