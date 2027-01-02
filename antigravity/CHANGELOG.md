@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Install `uv` and `uvx` into `/usr/local/bin` from the official `ghcr.io/astral-sh/uv:latest` multi-arch image during the Docker build.
+- Verify `uv --version` and `uvx --version` during Docker build and document them in `DOCS.md`.
+
 ## 0.5.0
 
 - Install GitHub CLI (`gh`) from the official GitHub CLI apt repository during the Docker build.
